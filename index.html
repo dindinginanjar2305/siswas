@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>siswas_cabdin_Loteng</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand-1: 236 72 153;
+      --brand-2: 59 130 246;
+      --ink: 18 24 38;
+    }
+    html, body { height: 100%; }
+    body { font-family: "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans"; }
+    .bg-app {
+      background: radial-gradient(1200px 800px at 10% 10%, rgba(236,72,153,.12), transparent 60%),
+                  radial-gradient(1000px 700px at 90% 0%, rgba(59,130,246,.12), transparent 60%),
+                  radial-gradient(800px 600px at 50% 100%, rgba(14,165,233,.10), transparent 65%),
+                  linear-gradient(180deg, rgb(252 252 253) 0%, rgb(246 248 255) 100%);
+    }
+    .card { transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(16,24,40,.08); }
+    ::-webkit-scrollbar{ width:10px; height:10px }
+    ::-webkit-scrollbar-thumb{ background:linear-gradient(180deg, rgb(var(--brand-2)), rgb(var(--brand-1))); border-radius:999px }
+    ::-webkit-scrollbar-track{ background:#eef2ff }
+    .fade-in { animation: fade .3s ease }
+    @keyframes fade { from {opacity:0; transform: translateY(6px)} to {opacity:1; transform: translateY(0)} }
+    .badge { background: linear-gradient(135deg, rgba(236,72,153,.14), rgba(59,130,246,.14)); color: rgb(71 85 105); }
+    .modal-backdrop { background: rgba(2,6,23,.55); backdrop-filter: blur(3px) saturate(110%); }
+    .chip { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; border:1px solid #e2e8f0; color:#0f172a; background:#f8fafc; }
+  </style>
+</head>
+<body class="bg-app text-slate-800">
+  <div class="min-h-full flex flex-col">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 backdrop-blur bg-white/70 border-b border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-fuchsia-500 to-blue-500 shadow ring-2 ring-white flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l7 4v6c0 5.25-3.5 10-7 10S5 17.25 5 12V6l7-4z"/></svg>
+              </div>
+              <div>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">siswas_cabdin_Loteng</h1>
+                <p class="text-sm text-slate-600">Sistem Informasi Pengawas Sekolah</p>
+              </div>
+            </div>
+            <div class="hidden md:flex items-center gap-2">
+              <span class="badge px-3 py-1 rounded-full text-xs font-semibold">Demo • Data dapat diimpor CSV</span>
+            </div>
+          </div>
+
+          <!-- Mode Pengawas -->
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-slate-600">Mode Pengawas</span>
+              <span id="activePengawasBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-600/10 text-emerald-700 border border-emerald-300">
+                Aktif: -
+              </span>
+              <button id="btnClearMode" class="hidden text-xs px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-white">Keluar Mode</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnGantiPengawas" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">Ganti Pengawas</button>
+            </div>
+          </div>
+
+          <!-- Nav Tabs -->
+          <nav>
+            <ul class="flex flex-wrap gap-2" id="mainTabs">
+              <li><button data-tab="pengawas" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-white">Daftar Pengawas</button></li>
+              <li><button data-tab="sekolah" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold hover:bg-white/60">Daftar Sekolah</button></li>
+              <li><button data-tab="jadwal" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold hover:bg-white/60">Jadwal Kegiatan</button></li>
+              <li><button data-tab="laporan" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold hover:bg-white/60">Laporan Kegiatan</button></li>
+              <li><button data-tab="unduhan" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold hover:bg-white/60">Unduhan</button></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="flex-1">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Section: Daftar Pengawas -->
+        <section id="tab-pengawas" class="fade-in">
+          <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900">Daftar Pengawas</h2>
+              <p class="text-slate-600 text-sm">Impor data pengawas dan kelola sekolah binaan per pengawas.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnExportPengawas" class="px-4 py-2 rounded-lg bg-gradient-to-r from-fuchsia-600 to-blue-600 text-white font-semibold shadow hover:opacity-90">Ekspor CSV</button>
+              <button id="btnImportPengawas" class="px-4 py-2 rounded-lg bg-white/70 border border-slate-200 font-semibold hover:bg-white">Impor CSV</button>
+              <span class="hidden md:inline-block h-6 w-px bg-slate-200"></span>
+              <button id="btnImportBinaan" class="px-4 py-2 rounded-lg bg-white/70 border border-slate-200 font-semibold hover:bg-white">Impor Binaan</button>
+              <button id="btnKelolaBinaan" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold">Kelola Binaan</button>
+            </div>
+          </div>
+
+          <!-- Search & filter -->
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="col-span-1 md:col-span-2">
+              <div class="relative">
+                <input id="searchPengawas" type="text" placeholder="Cari nama, NUPTK, jabatan..." class="w-full rounded-xl border border-slate-300/70 bg-white/80 px-4 py-3 pl-10 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400 absolute left-3 top-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M10 2a8 8 0 105.3 14.1l4.3 4.3 1.4-1.4-4.3-4.3A8 8 0 0010 2zm0 2a6 6 0 110 12A6 6 0 0110 4z"/></svg>
+              </div>
+            </div>
+            <div>
+              <select id="filterJenjang" class="w-full rounded-xl border border-slate-300/70 bg-white/80 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Semua Jenjang</option>
+                <option>PAUD</option>
+                <option>SD</option>
+                <option>SMP</option>
+                <option>SMA</option>
+                <option>SMK</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- List -->
+          <div id="listPengawas" class="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+          <!-- Empty state -->
+          <div id="emptyPengawas" class="hidden mt-10 text-center">
+            <div class="mx-auto w-fit p-6 rounded-2xl bg-white/70 border border-dashed border-slate-300 card">
+              <div class="flex items-center justify-center h-12 w-12 rounded-full bg-gradient-to-br from-blue-500/15 to-fuchsia-500/15 text-blue-600 mx-auto mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l8 4v6c0 4.97-3.05 9.16-7.25 10.64L12 24l-.75-.36C7.05 22.16 4 17.97 4 13V7l8-4z"/></svg>
+              </div>
+              <p class="font-semibold">Belum ada data pengawas</p>
+              <p class="text-sm text-slate-600">Klik “Impor CSV” untuk menambahkan data pengawas.</p>
+              <div class="mt-3">
+                <button id="btnImportPengawas2" class="px-4 py-2 rounded-lg bg-gradient-to-r from-fuchsia-600 to-blue-600 text-white font-semibold shadow hover:opacity-90">Impor CSV</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Daftar Sekolah -->
+        <section id="tab-sekolah" class="hidden fade-in">
+          <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900">Daftar Sekolah</h2>
+              <p class="text-slate-600 text-sm">Impor dari Google Sheets (CSV), tambahkan, dan edit data sekolah.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnImportSekolah" class="px-4 py-2 rounded-lg bg-white/70 border border-slate-200 font-semibold hover:bg-white">Impor CSV</button>
+              <button id="btnKelolaSekolah" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold">Kelola Sekolah</button>
+              <button id="btnTambahSekolah" class="px-4 py-2 rounded-lg bg-gradient-to-r from-fuchsia-600 to-blue-600 text-white font-semibold">Tambah Sekolah</button>
+            </div>
+          </div>
+
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="md:col-span-2">
+              <input id="searchSekolah" type="text" placeholder="Cari nama sekolah, NPSN, atau lokasi..." class="w-full rounded-xl border border-slate-300/70 bg-white/80 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+            </div>
+            <div>
+              <select id="filterJenjangSekolah" class="w-full rounded-xl border border-slate-300/70 bg-white/80 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Semua Jenjang</option>
+                <option>PAUD</option>
+                <option>SD</option>
+                <option>SMP</option>
+                <option>SMA</option>
+                <option>SMK</option>
+              </select>
+            </div>
+            <div>
+              <select id="filterPengawasSekolah" class="w-full rounded-xl border border-slate-300/70 bg-white/80 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Semua Pengawas</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="listSekolah" class="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          <div id="emptySekolah" class="hidden mt-8 text-center text-slate-600">Belum ada data sekolah.</div>
+        </section>
+
+        <!-- Section: Jadwal Kegiatan -->
+        <section id="tab-jadwal" class="hidden fade-in">
+          <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900">Jadwal Kegiatan</h2>
+              <p class="text-slate-600 text-sm">Impor “Pendampingan Terpadu” via CSV atau tambah manual.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnImportJadwalPT" class="px-4 py-2 rounded-lg bg-white/70 border border-slate-200 font-semibold hover:bg-white">Impor Jadwal</button>
+              <button id="btnTambahJadwal" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold">Tambah Jadwal</button>
+            </div>
+          </div>
+
+          <div id="listJadwal" class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+          <div id="emptyJadwal" class="hidden mt-8 text-center text-slate-600">Belum ada jadwal kegiatan.</div>
+        </section>
+
+        <!-- Section: Laporan Kegiatan -->
+        <section id="tab-laporan" class="hidden fade-in">
+          <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900">Laporan Kegiatan</h2>
+              <p class="text-slate-600 text-sm">Isi ringkas kegiatan pengawasan. Laporan disimpan lokal dan bisa diekspor CSV.</p>
+            </div>
+            <div class="flex gap-2">
+              <button id="btnTambahLaporan" class="px-4 py-2 rounded-lg bg-white/70 border border-slate-200 font-semibold hover:bg-white">Tambah Laporan</button>
+              <button id="btnExportLaporan" class="px-4 py-2 rounded-lg bg-gradient-to-r from-fuchsia-600 to-blue-600 text-white font-semibold shadow hover:opacity-90">Ekspor CSV</button>
+              <button id="btnKirimLaporan" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-700">Buka Google Sheet</button>
+            </div>
+          </div>
+
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4" id="listLaporan"></div>
+          <div id="emptyLaporan" class="hidden mt-8 text-center text-slate-600">Belum ada laporan.</div>
+        </section>
+
+        <!-- Section: Unduhan -->
+        <section id="tab-unduhan" class="hidden fade-in">
+          <h2 class="text-2xl font-extrabold text-slate-900">Unduhan</h2>
+          <p class="text-slate-600 text-sm">Tampilkan nama file dari folder Google Drive Anda.</p>
+
+          <div class="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 card p-5 rounded-xl bg-white/80 border border-slate-200">
+              <div class="grid sm:grid-cols-[1fr,auto,auto] gap-2">
+                <input id="driveFolderUrl" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" value="https://drive.google.com/drive/folders/1gcWxvAQ4kO3IB2xFBsnW8v7mQP_uSvie?usp=sharing" placeholder="Tempel tautan folder Drive berbagi publik">
+                <button id="btnOpenFolder" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold">Buka Folder</button>
+                <button id="btnPasteClipboard" class="px-4 py-2 rounded-lg border border-slate-200 font-semibold">Tempel dari Clipboard</button>
+              </div>
+              <p class="mt-2 text-xs text-slate-600">Catatan: Canva Code belum bisa membaca isi folder otomatis. Silakan buka folder, salin nama file (Ctrl/Cmd+C), lalu klik "Tempel dari Clipboard" atau tempel manual di bawah.</p>
+              <div class="mt-3">
+                <textarea id="fileListInput" rows="4" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" placeholder="Tempel daftar file. Satu baris per file atau format: Nama File, https://link-download"></textarea>
+                <div class="mt-2 flex gap-2">
+                  <button id="btnTampilkanFile" class="px-4 py-2 rounded-lg bg-gradient-to-r from-fuchsia-600 to-blue-600 text-white font-semibold">Tampilkan</button>
+                  <button id="btnSimpanFile" class="px-4 py-2 rounded-lg border border-slate-200 font-semibold">Simpan Daftar</button>
+                  <button id="btnKosongkanFile" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-700">Kosongkan</button>
+                </div>
+              </div>
+            </div>
+            <div class="card p-5 rounded-xl bg-white/80 border border-slate-200">
+              <p class="font-semibold mb-2">Tips</p>
+              <ul class="text-sm text-slate-600 list-disc pl-5 space-y-1">
+                <li>Di folder Drive, tekan Ctrl/Cmd+A lalu Ctrl/Cmd+C untuk menyalin nama file.</li>
+                <li>Untuk tautan langsung, tulis: Nama, https://... pada tiap baris.</li>
+                <li>Daftar disimpan lokal agar tampil otomatis di sini.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <h3 class="text-lg font-bold text-slate-900">Daftar File</h3>
+            <div id="driveList" class="mt-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            <div id="emptyDriveList" class="mt-3 text-sm text-slate-600">Belum ada daftar file. Tempel nama file terlebih dahulu.</div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-slate-200/70 bg-white/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-sm text-slate-600">
+        © <span id="year"></span> Cabang Dinas Dikbud Lombok Tengah • Sistem Informasi Pengawas Sekolah
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal: Import Pengawas -->
+  <div id="modalImport" class="hidden fixed inset-0 z-50 items-center justify-center">
+    <div class="absolute inset-0 modal-backdrop"></div>
+    <div class="relative w-[95%] max-w-3xl bg-white rounded-2xl border border-slate-200 shadow-2xl p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-extrabold">Impor Daftar Pengawas</h3>
+          <p class="text-slate-600 text-sm">Gunakan URL CSV publik dari Google Sheets atau tempel data CSV Anda.</p>
+        </div>
+        <button class="p-2 rounded-lg hover:bg-slate-100" id="closeImport" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500" viewBox="0 0 24 24" fill="currentColor"><path d="M6.225 4.811L4.811 6.225 10.586 12l-5.775 5.775 1.414 1.414L12 13.414l5.775 5.775 1.414-1.414L13.414 12l5.775-5.775-1.414-1.414L12 10.586 6.225 4.811z"/></svg>
+        </button>
+      </div>
+
+      <div class="mt-4 grid md:grid-cols-2 gap-5">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="font-semibold mb-2">1) Ambil dari URL CSV</p>
+          <input id="csvUrl" type="url" placeholder="Contoh: https://docs.google.com/spreadsheets/d/ID/export?format=csv" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <button id="btnFetchCSV" class="w-full px-3 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white font-semibold">Coba Ambil</button>
+          <p class="text-xs text-slate-500 mt-2">Gunakan CSV publik. Jika gagal, gunakan tempel CSV manual.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="font-semibold mb-2">2) Tempel CSV Manual</p>
+          <textarea id="csvPaste" rows="6" placeholder="Nama,NUPTK,PangkatGolongan,Jabatan,Jenjang" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-fuchsia-500"></textarea>
+          <div class="mt-2 flex items-center justify-between">
+            <label class="text-xs text-slate-600">
+              atau unggah file CSV:
+              <input type="file" id="fileCSV" accept=".csv" class="block text-xs mt-1">
+            </label>
+            <button id="btnApplyCSV" class="px-3 py-2 rounded-lg bg-slate-900 text-white font-semibold">Impor</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="importStatus" class="mt-4 text-sm text-slate-600"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Import Sekolah -->
+  <div id="modalImportSekolah" class="hidden fixed inset-0 z-50 items-center justify-center">
+    <div class="absolute inset-0 modal-backdrop"></div>
+    <div class="relative w-[95%] max-w-3xl bg-white rounded-2xl border border-slate-200 shadow-2xl p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-extrabold">Impor Daftar Sekolah</h3>
+          <p class="text-slate-600 text-sm">Dukung URL CSV atau tempel CSV manual sesuai header Anda.</p>
+        </div>
+        <button class="p-2 rounded-lg hover:bg-slate-100" id="closeImportSekolah" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500" viewBox="0 0 24 24" fill="currentColor"><path d="M6.225 4.811L4.811 6.225 10.586 12l-5.775 5.775 1.414 1.414L12 13.414l5.775 5.775 1.414-1.414L13.414 12l5.775-5.775-1.414-1.414L12 10.586 6.225 4.811z"/></svg>
+        </button>
+      </div>
+      <div class="mt-4 grid md:grid-cols-2 gap-5">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="font-semibold mb-2">1) Ambil dari URL CSV</p>
+          <input id="csvUrlSekolah" type="url" placeholder="https://docs.google.com/spreadsheets/d/ID/export?format=csv" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <button id="btnFetchCSVSekolah" class="w-full px-3 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white font-semibold">Coba Ambil</button>
+          <p class="text-xs text-slate-500 mt-2">Header: Sekolah_Id,NPSN,Sekolah_jenis,Status,Desa,Kecamatan,Kabupaten, ...</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="font-semibold mb-2">2) Tempel CSV Manual</p>
+          <textarea id="csvPasteSekolah" rows="6" placeholder="Sekolah_Id,NPSN,Sekolah_jenis,Status,Desa,Kecamatan,Kabupaten,..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-fuchsia-500"></textarea>
+          <div class="mt-2 flex items-center justify-between">
+            <label class="text-xs text-slate-600">
+              atau unggah file CSV:
+              <input type="file" id="fileCSVSekolah" accept=".csv" class="block text-xs mt-1">
+            </label>
+            <button id="btnApplyCSVSekolah" class="px-3 py-2 rounded-lg bg-slate-900 text-white font-semibold">Impor</button>
+          </div>
+        </div>
+      </div>
+      <div id="importStatusSekolah" class="mt-4 text-sm text-slate-600"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Import Binaan -->
+  <div id="modalImportBinaan" class="hidden fixed inset-0 z-50 items-center justify-center">
+    <div class="absolute inset-0 modal-backdrop"></div>
+    <div class="relative w-[95%] max-w-3xl bg-white rounded-2xl border border-slate-200 shadow-2xl p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-extrabold">Impor Sekolah Binaan</h3>
+          <p class="text-slate-600 text-sm">Header: Sekolah_Id, NPSN, Pengawas_Id, Status, Kecamatan</p>
+        </div>
+        <button class="p-2 rounded-lg hover:bg-slate-100" id="closeImportBinaan" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500" viewBox="0 0 24 24" fill="currentColor"><path d="M6.225 4.811L4.811 6.225 10.586 12l-5.775 5.775 1.414 1.414L12 13.414l5.775 5.775 1.414-1.414L13.414 12l5.775-5.775-1.414-1.414L12 10.586 6.225 4.811z"/></svg>
+        </button>
+      </div>
+      <div class="mt-4 grid md:grid-cols-2 gap-5">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="font-semibold mb-2">1) Ambil dari URL CSV</p>
+          <input id="csvUrlBinaan" type="url" placeholder="https://docs.google.com/spreadsheets/d/ID/export?format=csv" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <button id="btnFetchCSVBinaan" class="w-full px-3 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white font-semibold">Coba Ambil</button>
+          <p class="text-xs text-slate-500 mt-2">Gunakan CSV publik dengan header sesuai.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="font-semibold mb-2">2) Tempel CSV Manual</p>
+          <textarea id="csvPasteBinaan" rows="6" placeholder="Sekolah_Id,NPSN,Pengawas_Id,Status,Kecamatan" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-fuchsia-500"></textarea>
+          <div class="mt-2 flex items-center justify-between">
+            <label class="text-xs text-slate-600">
+              atau unggah file CSV:
+              <input type="file" id="fileCSVBinaan" accept=".csv" class="block text-xs mt-1">
+            </label>
+            <button id="btnApplyCSVBinaan" class="px-3 py-2 rounded-lg bg-slate-900 text-white font-semibold">Impor</button>
+          </div>
+        </div>
+      </div>
+      <div id="importStatusBinaan" class="mt-4 text-sm text-slate-600"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Kelola Binaan -->
+  <div id="modalKelolaBinaan" class="hidden fixed inset-0 z-50 items-center justify-center">
+    <div class="absolute inset-0 modal-backdrop"></div>
+    <div class="relative w-[95%] max-w-5xl bg-white rounded-2xl border border-slate-200 shadow-2xl p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-extrabold">Kelola Sekolah Binaan</h3>
+          <p class="text-slate-600 text-sm">Tambah, ubah, dan hapus relasi sekolah binaan per pengawas.</p>
+        </div>
+        <button class="p-2 rounded-lg hover:bg-slate-100" id="closeKelolaBinaan" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500" viewBox="0 0 24 24" fill="currentColor"><path d="M6.225 4.811L4.811 6.225 10.586 12l-5.775 5.775 1.414 1.414L12 13.414l5.775 5.775 1.414-1.414L13.414 12l5.775-5.775-1.414-1.414L12 10.586 6.225 4.811z"/></svg>
+        </button>
+      </div>
+
+      <form id="formAddBinaan" class="mt-4 grid grid-cols-1 md:grid-cols-5 gap-3">
+        <div>
+          <label class="text-xs font-semibold">Sekolah_Id</label>
+          <input id="bSekolahId" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" placeholder="Nama Sekolah (opsional bila pakai NPSN)">
+        </div>
+        <div>
+          <label class="text-xs font-semibold">NPSN</label>
+          <input id="bNPSN" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" placeholder="Disarankan">
+        </div>
+        <div>
+          <label class="text-xs font-semibold">Pengawas_Id</label>
+          <input id="bPengawasId" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" placeholder="Nama Pengawas">
+        </div>
+        <div>
+          <label class="text-xs font-semibold">Status</label>
+          <input id="bStatus" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" placeholder="Aktif / Nonaktif">
+        </div>
+        <div>
+          <label class="text-xs font-semibold">Kecamatan</label>
+          <input id="bKecamatan" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" placeholder="Kecamatan">
+        </div>
+        <div class="md:col-span-5 flex justify-end gap-2">
+          <button type="button" id="btnResetBinaan" class="px-4 py-2 rounded-lg border border-slate-200">Reset</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold">Tambah</button>
+        </div>
+      </form>
+
+      <div class="mt-4 overflow-auto">
+        <table class="min-w-full text-sm">
+          <thead class="bg-slate-50 text-slate-700">
+            <tr>
+              <th class="text-left px-3 py-2">Sekolah_Id</th>
+              <th class="text-left px-3 py-2">NPSN</th>
+              <th class="text-left px-3 py-2">Pengawas_Id</th>
+              <th class="text-left px-3 py-2">Status</th>
+              <th class="text-left px-3 py-2">Kecamatan</th>
+              <th class="text-right px-3 py-2">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyBinaan" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs text-slate-600">Tip: NPSN dipakai untuk mencocokkan sekolah secara akurat.</div>
+        <div class="flex gap-2">
+          <button id="btnExportBinaan" class="px-3 py-2 rounded-lg bg-gradient-to-r from-fuchsia-600 to-blue-600 text-white font-semibold">Ekspor CSV</button>
+          <button id="btnHapusSemuaBinaan" class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700">Hapus Semua</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Kelola Sekolah -->
+  <div id="modalKelolaSekolah" class="hidden fixed inset-0 z-50 items-center justify-center">
+    <div class="absolute inset-0 modal-backdrop"></div>
+    <div class="relative w-[95%] max-w-6xl bg-white rounded-2xl border border-slate-200 shadow-2xl p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-extrabold">Kelola Sekolah</h3>
+          <p class="text-slate-600 text-sm">Tambah, ubah, hapus, ekspor, atau kosongkan daftar sekolah.</p>
+        </div>
+        <button class="p-2 rounded-lg hover:bg-slate-100" id="closeKelolaSekolah" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500" viewBox="0 0 24 24" fill="currentColor"><path d="M6.225 4.811L4.811 6.225 10.586 12l-5.775 5.775 1.414 1.414L12 13.414l5.775 5.775 1.414-1.414L13.414 12l5.775-5.775-1.414-1.414L12 10.586 6.225 4.811z"/></svg>
+        </button>
+      </div>
+
+      <!-- Add Sekolah -->
+      <form id="formAddSekolah" class="mt-4 grid grid-cols-1 md:grid-cols-6 gap-3">
+        <div class="md:col-span-2">
+          <label class="text-xs font-semibold">Sekolah_Id (Nama Sekolah)</label>
+          <input id="kNama" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" required>
+        </div>
+        <div>
+          <label class="text-xs font-semibold">NPSN</label>
+          <input id="kNpsn" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" required>
+        </div>
+        <div>
+          <label class="text-xs font-semibold">Jenjang</label>
+          <select id="kJenjang" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+            <option>PAUD</option><option>SD</option><option>SMP</option><option>SMA</option><option>SMK</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold">Status</label>
+          <input id="kStatus" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" placeholder="Negeri/Swasta">
+        </div>
+        <div>
+          <label class="text-xs font-semibold">Akreditasi</label>
+          <input id="kAkreditasi" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" placeholder="A/B/C">
+        </div>
+        <div class="md:col-span-2">
+          <label class="text-xs font-semibold">Desa</label>
+          <input id="kDesa" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+        </div>
+        <div class="md:col-span-2">
+          <label class="text-xs font-semibold">Kecamatan</label>
+          <input id="kKecamatan" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+        </div>
+        <div class="md:col-span-2">
+          <label class="text-xs font-semibold">Kabupaten</label>
+          <input id="kKabupaten" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+        </div>
+        <div>
+          <label class="text-xs font-semibold">Siswa_Total</label>
+          <input id="kSiswaTotal" type="number" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" value="0">
+        </div>
+        <div>
+          <label class="text-xs font-semibold">Guru</label>
+          <input id="kGuru" type="number" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" value="0">
+        </div>
+        <div>
+          <label class="text-xs font-semibold">Tendik</label>
+          <input id="kTendik" type="number" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" value="0">
+        </div>
+        <div class="md:col-span-6 flex justify-end gap-2">
+          <button type="button" id="btnResetSekolah" class="px-4 py-2 rounded-lg border border-slate-200">Reset</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold">Tambah</button>
+        </div>
+      </form>
+
+      <!-- Table Sekolah -->
+      <div class="mt-4 overflow-auto">
+        <table class="min-w-full text-sm">
+          <thead class="bg-slate-50 text-slate-700">
+            <tr>
+              <th class="text-left px-3 py-2">Sekolah_Id</th>
+              <th class="text-left px-3 py-2">NPSN</th>
+              <th class="text-left px-3 py-2">Jenjang</th>
+              <th class="text-left px-3 py-2">Status</th>
+              <th class="text-left px-3 py-2">Akreditasi</th>
+              <th class="text-left px-3 py-2">Desa</th>
+              <th class="text-left px-3 py-2">Kecamatan</th>
+              <th class="text-left px-3 py-2">Kabupaten</th>
+              <th class="text-left px-3 py-2">Siswa</th>
+              <th class="text-left px-3 py-2">Guru</th>
+              <th class="text-left px-3 py-2">Tendik</th>
+              <th class="text-right px-3 py-2">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodySekolah" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs text-slate-600">Tip: Gunakan NPSN unik untuk menghindari duplikasi.</div>
+        <div class="flex gap-2">
+          <button id="btnExportSekolah" class="px-3 py-2 rounded-lg bg-gradient-to-r from-fuchsia-600 to-blue-600 text-white font-semibold">Ekspor CSV</button>
+          <button id="btnHapusSemuaSekolah" class="px-3 py-2 rounded-lg border border-slate-200 text-slate-700">Hapus Semua</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Detail Pengawas -->
+  <div id="modalDetail" class="hidden fixed inset-0 z-50 items-center justify-center" aria-modal="true" role="dialog">
+    <div class="absolute inset-0 modal-backdrop"></div>
+    <div class="relative w-[95%] max-w-xl bg-white rounded-2xl border border-slate-200 shadow-2xl p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-extrabold">Profil Pengawas</h3>
+          <p class="text-slate-600 text-sm">Data ringkas pengawas sekolah</p>
+        </div>
+        <button class="p-2 rounded-lg hover:bg-slate-100" id="closeDetail" aria-label="Tutup profil">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500" viewBox="0 0 24 24" fill="currentColor"><path d="M6.225 4.811L4.811 6.225 10.586 12l-5.775 5.775 1.414 1.414L12 13.414l5.775 5.775 1.414-1.414L13.414 12l5.775-5.775-1.414-1.414L12 10.586 6.225 4.811z"/></svg>
+        </button>
+      </div>
+      <div id="detailContent" class="mt-4"></div>
+      <div class="mt-5 flex justify-end">
+        <button id="btnCloseDetail" class="px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 font-semibold text-slate-700">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah Sekolah (sederhana) -->
+  <div id="modalSekolah" class="hidden fixed inset-0 z-50 items-center justify-center">
+    <div class="absolute inset-0 modal-backdrop"></div>
+    <div class="relative w-[95%] max-w-xl bg-white rounded-2xl border border-slate-200 shadow-2xl p-6">
+      <div class="flex items-start justify-between gap-4">
+        <h3 class="text-lg font-extrabold">Tambah Sekolah</h3>
+        <button class="p-2 rounded-lg hover:bg-slate-100" id="closeSekolah" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500" viewBox="0 0 24 24" fill="currentColor"><path d="M6.225 4.811L4.811 6.225 10.586 12l-5.775 5.775 1.414 1.414L12 13.414l5.775 5.775 1.414-1.414L13.414 12l5.775-5.775-1.414-1.414L12 10.586 6.225 4.811z"/></svg>
+        </button>
+      </div>
+      <form id="formSekolah" class="mt-4 space-y-3">
+        <div>
+          <label class="text-sm font-semibold">Nama Sekolah</label>
+          <input required id="fNamaSekolah" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-sm font-semibold">NPSN</label>
+            <input required id="fNPSN" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+          </div>
+          <div>
+            <label class="text-sm font-semibold">Jenjang</label>
+            <select id="fJenjangSekolah" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+              <option>PAUD</option><option>SD</option><option>SMP</option><option>SMA</option><option>SMK</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-sm font-semibold">Alamat</label>
+          <input id="fAlamatSekolah" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="btnBatalSekolah" class="px-4 py-2 rounded-lg border border-slate-200">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah Jadwal -->
+  <div id="modalJadwal" class="hidden fixed inset-0 z-50 items-center justify-center">
+    <div class="absolute inset-0 modal-backdrop"></div>
+    <div class="relative w-[95%] max-w-xl bg-white rounded-2xl border border-slate-200 shadow-2xl p-6">
+      <div class="flex items-start justify-between gap-4">
+        <h3 class="text-lg font-extrabold">Tambah Jadwal</h3>
+        <button class="p-2 rounded-lg hover:bg-slate-100" id="closeJadwal" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500" viewBox="0 0 24 24" fill="currentColor"><path d="M6.225 4.811L4.811 6.225 10.586 12l-5.775 5.775 1.414 1.414L12 13.414l5.775 5.775 1.414-1.414L13.414 12l5.775-5.775-1.414-1.414L12 10.586 6.225 4.811z"/></svg>
+        </button>
+      </div>
+      <form id="formJadwal" class="mt-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-sm font-semibold">Tanggal</label>
+            <input type="date" required id="fTanggal" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+          </div>
+          <div>
+            <label class="text-sm font-semibold">Waktu</label>
+            <input type="time" id="fWaktu" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+          </div>
+        </div>
+        <div>
+          <label class="text-sm font-semibold">Kegiatan</label>
+          <input id="fKegiatan" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" value="Pendampingan Terpadu">
+        </div>
+        <div>
+          <label class="text-sm font-semibold">Sekolah / Lokasi</label>
+          <input id="fLokasi" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="btnBatalJadwal" class="px-4 py-2 rounded-lg border border-slate-200">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Import Jadwal PT -->
+  <div id="modalImportJadwalPT" class="hidden fixed inset-0 z-50 items-center justify-center">
+    <div class="absolute inset-0 modal-backdrop"></div>
+    <div class="relative w-[95%] max-w-3xl bg-white rounded-2xl border border-slate-200 shadow-2xl p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-extrabold">Impor Jadwal Pendampingan Terpadu</h3>
+          <p class="text-slate-600 text-sm">Header: Sekolah_Id, NPSN, Status, KS_Id, KS_HP, Pengawas_Id, Pengawas_2, Pengawas_3, Pendampingan_Tanggal</p>
+        </div>
+        <button class="p-2 rounded-lg hover:bg-slate-100" id="closeImportJadwalPT" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500" viewBox="0 0 24 24" fill="currentColor"><path d="M6.225 4.811L4.811 6.225 10.586 12l-5.775 5.775 1.414 1.414L12 13.414l5.775 5.775 1.414-1.414L13.414 12l5.775-5.775-1.414-1.414L12 10.586 6.225 4.811z"/></svg>
+        </button>
+      </div>
+
+      <div class="mt-4 grid md:grid-cols-2 gap-5">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="font-semibold mb-2">1) Ambil dari URL CSV</p>
+          <input id="csvUrlJadwalPT" type="url" placeholder="https://docs.google.com/spreadsheets/d/ID/export?format=csv" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <button id="btnFetchCSVJadwalPT" class="w-full px-3 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white font-semibold">Coba Ambil</button>
+          <p class="text-xs text-slate-500 mt-2">Gunakan CSV publik. Jika gagal akses, gunakan tempel CSV manual.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="font-semibold mb-2">2) Tempel CSV Manual</p>
+          <textarea id="csvPasteJadwalPT" rows="6" placeholder="Sekolah_Id,NPSN,Status,KS_Id,KS_HP,Pengawas_Id,Pengawas_2,Pengawas_3,Pendampingan_Tanggal" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-fuchsia-500"></textarea>
+          <div class="mt-2 flex items-center justify-between">
+            <label class="text-xs text-slate-600">
+              atau unggah file CSV:
+              <input type="file" id="fileCSVJadwalPT" accept=".csv" class="block text-xs mt-1">
+            </label>
+            <button id="btnApplyCSVJadwalPT" class="px-3 py-2 rounded-lg bg-slate-900 text-white font-semibold">Impor</button>
+          </div>
+        </div>
+      </div>
+      <div id="importStatusJadwalPT" class="mt-4 text-sm text-slate-600"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Ganti Pengawas (Mode Pengawas) -->
+  <div id="modalModePengawas" class="hidden fixed inset-0 z-50 items-center justify-center">
+    <div class="absolute inset-0 modal-backdrop"></div>
+    <div class="relative w-[95%] max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-extrabold">Ganti Pengawas</h3>
+          <p class="text-slate-600 text-sm">Pilih pengawas untuk memfilter semua data.</p>
+        </div>
+        <button class="p-2 rounded-lg hover:bg-slate-100" id="closeModePengawas" aria-label="Tutup">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500" viewBox="0 0 24 24" fill="currentColor"><path d="M6.225 4.811L4.811 6.225 10.586 12l-5.775 5.775 1.414 1.414L12 13.414l5.775 5.775 1.414-1.414L13.414 12l5.775-5.775-1.414-1.414L12 10.586 6.225 4.811z"/></svg>
+        </button>
+      </div>
+
+      <div class="mt-3 space-y-3">
+        <input id="searchPengawasMode" placeholder="Cari nama pengawas..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+        <div>
+          <label class="text-xs text-slate-600">Pilih Pengawas</label>
+          <select id="selectPengawasMode" class="w-full mt-1 rounded-lg border border-slate-300 bg-white px-3 py-2"></select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btnBatalMode" class="px-4 py-2 rounded-lg border border-slate-200">Batal</button>
+          <button id="btnSetMode" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold">Terapkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Helper singkat
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => document.querySelectorAll(sel);
+    const store = {
+      get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback } catch { return fallback } },
+      set(key, val) { localStorage.setItem(key, JSON.stringify(val)) }
+    };
+
+    // Tanggal ID
+    function parseIDDate(str){
+      if (!str) return null;
+      let s = String(str).trim();
+      s = s.replace(/^\s*(senin|selasa|rabu|kamis|jumat|jum'at|jum’at|sabtu|minggu)\s*,?\s*/i, '')
+           .replace(/\s+/g,' ')
+           .replace(/\u00A0/g,' ')
+           .trim();
+      let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})(?:\s+(\d{1,2})[:.](\d{2}))?$/);
+      if (m) {
+        const d = parseInt(m[1],10);
+        const mo = parseInt(m[2],10)-1;
+        let y = parseInt(m[3],10); if (y < 100) y += 2000;
+        const hh = m[4] ? parseInt(m[4],10) : 0;
+        const mm = m[5] ? parseInt(m[5],10) : 0;
+        const dt = new Date(y, mo, d, hh, mm, 0, 0);
+        if (!isNaN(dt)) return dt;
+      }
+      const bulanMap = {'januari':0,'jan':0,'februari':1,'feb':1,'maret':2,'mar':2,'april':3,'apr':3,'mei':4,
+        'juni':5,'jun':5,'juli':6,'jul':6,'agustus':7,'ags':7,'agu':7,'september':8,'sep':8,'oktober':9,'okt':9,
+        'november':10,'nov':10,'desember':11,'des':11};
+      m = s.toLowerCase().replace(/\./g,'').match(/^(\d{1,2})\s+([a-z]+)\s+(\d{2,4})(?:\s+(\d{1,2})[:.](\d{2}))?$/);
+      if (m) {
+        const d = parseInt(m[1],10);
+        const mo = bulanMap[m[2]];
+        let y = parseInt(m[3],10); if (y < 100) y += 2000;
+        const hh = m[4] ? parseInt(m[4],10) : 0;
+        const mm = m[5] ? parseInt(m[5],10) : 0;
+        if (mo !== undefined) {
+          const dt = new Date(y, mo, d, hh, mm, 0, 0);
+          if (!isNaN(dt)) return dt;
+        }
+      }
+      m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{1,2})[:.](\d{2}))?$/);
+      if (m){
+        const y = parseInt(m[1],10);
+        const mo = parseInt(m[2],10)-1;
+        const d = parseInt(m[3],10);
+        const hh = m[4] ? parseInt(m[4],10) : 0;
+        const mm = m[5] ? parseInt(m[5],10) : 0;
+        const dt = new Date(y, mo, d, hh, mm, 0, 0);
+        if(!isNaN(dt)) return dt;
+      }
+      if (/^\d{4,6}$/.test(s)){
+        const base = new Date(Date.UTC(1899,11,30));
+        const days = parseInt(s,10);
+        const dt = new Date(base.getTime() + days*86400000);
+        if(!isNaN(dt)) return dt;
+      }
+      const dt = new Date(s);
+      if (!isNaN(dt)) return dt;
+      return null;
+    }
+    function formatDate(d){
+      const dt = parseIDDate(d) || new Date(d);
+      if (isNaN(dt)) return d || '-';
+      return dt.toLocaleDateString('id-ID', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+    }
+
+    // Seed data singkat
+    const seedPengawas = [];
+    const seedSekolah = [];
+    const seedJadwal = [];
+    const seedLaporan = [];
+    const seedBinaan = [];
+
+    // State utama
+    const state = {
+      pengawas: store.get('pengawas', seedPengawas),
+      sekolah: store.get('sekolah', seedSekolah),
+      jadwal: store.get('jadwal', seedJadwal),
+      laporan: store.get('laporan', seedLaporan),
+      binaan: store.get('binaan', seedBinaan),
+      filters: { pengawasQuery: '', pengawasJenjang: '' , sekolahQuery: '', sekolahJenjang: '', sekolahPengawas: ''},
+      activeTab: 'pengawas',
+      activePengawasName: store.get('activePengawasName', null)
+    };
+
+    // Parser CSV universal
+    function parseCSVUniversal(text){
+      text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      const first = text.split('\n')[0] || '';
+      const delimiter = (first.match(/;/g)||[]).length > (first.match(/,/g)||[]).length ? ';' : ',';
+      const rows = [];
+      let i=0, field='', row=[], inQuotes=false;
+      while(i<=text.length){
+        const c = text[i];
+        if(inQuotes){
+          if(c==='"'){
+            if(text[i+1]==='"'){ field+='"'; i++; } else { inQuotes=false; }
+          } else { field += c ?? ''; }
+        } else {
+          if(c==='"'){ inQuotes=true; }
+          else if(c===delimiter || c===undefined){ row.push(field.trim()); field=''; if(c===undefined){ rows.push(row); } }
+          else if(c==='\n'){ row.push(field.trim()); field=''; rows.push(row); row=[]; }
+          else { field += c; }
+        }
+        i++;
+      }
+      return rows.filter(r => r.some(x=>x && x.length));
+    }
+
+    // Konversi CSV
+    function csvToPengawasObjects(csvText){
+      const rows = parseCSVUniversal(csvText);
+      if(rows.length===0) return { items: [], missing: [] };
+      const header = rows[0].map(h=>h.toLowerCase().trim());
+      const findIdx = (names)=> names.map(n=>header.indexOf(n)).find(i=>i!==-1) ?? -1;
+      const idx = {
+        nama: findIdx(['pengawas_id','nama','nama pengawas','nama lengkap']),
+        nuptk: findIdx(['pengawas_nuptk','nuptk','no nuptk']),
+        pangkat: findIdx(['pengawas_pangkat','pangkatgolongan','pangkat/golongan','pangkat golongan','golongan']),
+        jabatan: findIdx(['pengawas_jabatan','jabatan','tugas']),
+        nip: findIdx(['pengawas_nip','nip']),
+        jenjang: findIdx(['pengawas_jenjang','jenjang','jenjang kepengawasan','level']),
+      };
+      const items = rows.slice(1).map(r=>({
+        id: crypto.randomUUID(),
+        Nama: idx.nama!==-1 ? (r[idx.nama] || '') : '',
+        NUPTK: idx.nuptk!==-1 ? (r[idx.nuptk] || '') : '',
+        PangkatGolongan: idx.pangkat!==-1 ? (r[idx.pangkat] || '') : '',
+        Jabatan: idx.jabatan!==-1 ? (r[idx.jabatan] || '') : '',
+        NIP: idx.nip!==-1 ? (r[idx.nip] || '') : '',
+        Jenjang: idx.jenjang!==-1 ? (r[idx.jenjang] || '') : '',
+      })).filter(o=>o.Nama || o.NUPTK || o.NIP);
+      return { items, missing: [] };
+    }
+    function csvToSekolahObjects(csvText){
+      const rows = parseCSVUniversal(csvText);
+      if(rows.length===0) return { items: [], missing: [] };
+      const header = rows[0].map(h=>h.toLowerCase().trim());
+      const findIdx = (names)=> names.map(n=>header.indexOf(n)).find(i=>i!==-1) ?? -1;
+      const idx = {
+        nama: findIdx(['sekolah_id','sekolah','nama sekolah','sekolah_nama']),
+        npsn: findIdx(['npsn']),
+        jenis: findIdx(['sekolah_jenis','jenis','jenjang']),
+        status: findIdx(['status']),
+        desa: findIdx(['desa','kelurahan']),
+        kec: findIdx(['kecamatan']),
+        kab: findIdx(['kabupaten','kota']),
+        ak: findIdx(['akreditasi']),
+        sT: findIdx(['siswa_total','total siswa','jumlah siswa']),
+        guru: findIdx(['guru','jumlah guru']),
+        tendik: findIdx(['tendik','tenaga kependidikan'])
+      };
+      const items = rows.slice(1).map(r=>({
+        id: crypto.randomUUID(),
+        nama: idx.nama!==-1 ? (r[idx.nama]||'') : '',
+        npsn: idx.npsn!==-1 ? (r[idx.npsn]||'') : '',
+        jenjang: idx.jenis!==-1 ? (r[idx.jenis]||'') : '',
+        status: idx.status!==-1 ? (r[idx.status]||'') : '',
+        desa: idx.desa!==-1 ? (r[idx.desa]||'') : '',
+        kecamatan: idx.kec!==-1 ? (r[idx.kec]||'') : '',
+        kabupaten: idx.kab!==-1 ? (r[idx.kab]||'') : '',
+        akreditasi: idx.ak!==-1 ? (r[idx.ak]||'') : '',
+        siswaTotal: Number(r[idx.sT]||0)||0,
+        guru: Number(r[idx.guru]||0)||0,
+        tendik: Number(r[idx.tendik]||0)||0,
+        alamat: ''
+      })).filter(o=>o.nama || o.npsn);
+      return { items, missing: [] };
+    }
+    function csvToBinaanObjects(csvText){
+      const rows = parseCSVUniversal(csvText);
+      if(rows.length===0) return { items: [], missing: [] };
+      const header = rows[0].map(h=>h.toLowerCase().trim());
+      const findIdx = (names)=> names.map(n=>header.indexOf(n)).find(i=>i!==-1) ?? -1;
+      const idx = {
+        sekolahId: findIdx(['sekolah_id','sekolah','nama sekolah']),
+        npsn: findIdx(['npsn']),
+        pengawasId: findIdx(['pengawas_id','pengawas','nama pengawas']),
+        status: findIdx(['status']),
+        kecamatan: findIdx(['kecamatan']),
+      };
+      const items = rows.slice(1).map(r=>({
+        id: crypto.randomUUID(),
+        Sekolah_Id: idx.sekolahId!==-1 ? (r[idx.sekolahId]||'') : '',
+        NPSN: idx.npsn!==-1 ? (r[idx.npsn]||'') : '',
+        Pengawas_Id: idx.pengawasId!==-1 ? (r[idx.pengawasId]||'') : '',
+        Status: idx.status!==-1 ? (r[idx.status]||'') : '',
+        Kecamatan: idx.kecamatan!==-1 ? (r[idx.kecamatan]||'') : '',
+      })).filter(o=>o.Pengawas_Id && (o.NPSN || o.Sekolah_Id));
+      return { items, missing: [] };
+    }
+    function csvToJadwalPTObjects(csvText){
+      const rows = parseCSVUniversal(csvText);
+      if(rows.length===0) return { items: [], missing: [] };
+      const header = rows[0].map(h=>h.toLowerCase().trim());
+      const findIdx = (names)=> names.map(n=>header.indexOf(n)).find(i=>i!==-1) ?? -1;
+      const idx = {
+        sekolahId: findIdx(['sekolah_id','sekolah','nama sekolah']),
+        npsn: findIdx(['npsn']),
+        status: findIdx(['status']),
+        ksId: findIdx(['ks_id','kepala sekolah','kepala_sekolah']),
+        ksHp: findIdx(['ks_hp','hp ks','no hp']),
+        p1: findIdx(['pengawas_id','pengawas 1','pengawas']),
+        p2: findIdx(['pengawas_2','pengawas2']),
+        p3: findIdx(['pengawas_3','pengawas3']),
+        tgl: findIdx(['pendampingan_tanggal','tanggal','tgl'])
+      };
+      const items = rows.slice(1).map(r=>{
+        const peng = [idx.p1, idx.p2, idx.p3].map(i => i!==-1 ? (r[i]||'') : '').filter(Boolean);
+        return {
+          id: crypto.randomUUID(),
+          tanggal: idx.tgl!==-1 ? (r[idx.tgl]||'') : '',
+          waktu: '',
+          kegiatan: 'Pendampingan Terpadu',
+          lokasi: (idx.sekolahId!==-1 ? (r[idx.sekolahId]||'') : '') || '',
+          pt: true,
+          ptData: {
+            sekolahId: idx.sekolahId!==-1 ? (r[idx.sekolahId]||'') : '',
+            npsn: idx.npsn!==-1 ? (r[idx.npsn]||'') : '',
+            status: idx.status!==-1 ? (r[idx.status]||'') : '',
+            ksId: idx.ksId!==-1 ? (r[idx.ksId]||'') : '',
+            ksHp: idx.ksHp!==-1 ? (r[idx.ksHp]||'') : '',
+            pengawas: peng
+          }
+        };
+      }).filter(o=>o.tanggal && (o.ptData?.npsn || o.ptData?.sekolahId));
+      return { items, missing: [] };
+    }
+
+    // Tabs
+    function setActiveTab(id){
+      state.activeTab = id;
+      $$('#mainTabs .tab-btn').forEach(btn=>{
+        if(btn.dataset.tab===id){
+          btn.className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-white";
+        } else {
+          btn.className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold hover:bg-white/60";
+        }
+      });
+      ['pengawas','sekolah','jadwal','laporan','unduhan'].forEach(t=>{
+        $('#tab-'+t).classList.toggle('hidden', t!==id);
+      });
+    }
+    $$('#mainTabs .tab-btn').forEach(btn=>btn.addEventListener('click', ()=>setActiveTab(btn.dataset.tab)));
+
+    // Mode Pengawas
+    function setActivePengawas(name){
+      state.activePengawasName = name || null;
+      store.set('activePengawasName', state.activePengawasName);
+      const badge = $('#activePengawasBadge');
+      const btnClear = $('#btnClearMode');
+      if(state.activePengawasName){
+        badge.textContent = 'Aktif: ' + state.activePengawasName;
+        badge.classList.remove('hidden');
+        btnClear.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+        btnClear.classList.add('hidden');
+      }
+      renderAll();
+    }
+    function pengawasMatchesActive(name){
+      if(!state.activePengawasName) return true;
+      return (name||'').trim().toLowerCase() === state.activePengawasName.trim().toLowerCase();
+    }
+    function uniquePengawasFromBinaan(){
+      const set = new Set(state.binaan.map(b=> (b.Pengawas_Id||'').trim()).filter(Boolean));
+      return Array.from(set);
+    }
+
+    // Renderers
+    function renderPengawas(){
+      const wrap = $('#listPengawas');
+      const empty = $('#emptyPengawas');
+      const q = state.filters.pengawasQuery.trim().toLowerCase();
+      const j = state.filters.pengawasJenjang;
+      const data = state.pengawas.filter(p=>{
+        const matchMode = !state.activePengawasName || pengawasMatchesActive(p.Nama);
+        const okJ = !j || (p.Jenjang||'').toLowerCase()===j.toLowerCase();
+        const text = [p.Nama, p.NUPTK, p.Jabatan, p.PangkatGolongan, p.Jenjang].join(' ').toLowerCase();
+        const okQ = !q || text.includes(q);
+        return matchMode && okJ && okQ;
+      });
+      wrap.innerHTML = '';
+      data.forEach(p=>{
+        const binaanCount = state.binaan.filter(b=> (b.Pengawas_Id||'').trim().toLowerCase() === (p.Nama||'').trim().toLowerCase()).length;
+        const card = document.createElement('div');
+        card.className = "card p-5 rounded-xl bg-white/80 border border-slate-200 hover:bg-white";
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="h-11 w-11 rounded-lg bg-gradient-to-br from-fuchsia-500 to-blue-500 text-white flex items-center justify-center font-extrabold">
+              ${p.Nama?.charAt(0) ?? '?'}
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <p class="font-semibold text-slate-900">${p.Nama||'-'}</p>
+                <span class="px-2 py-0.5 text-xs rounded-full badge">${p.Jenjang||'-'}</span>
+                <span class="px-2 py-0.5 text-xs rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${binaanCount} binaan</span>
+                ${pengawasMatchesActive(p.Nama) && state.activePengawasName ? '<span class="px-2 py-0.5 text-[11px] rounded-full bg-emerald-600/10 text-emerald-700 border border-emerald-300">Aktif</span>' : ''}
+              </div>
+              <p class="text-xs text-slate-600">NUPTK: ${p.NUPTK||'-'}</p>
+              <p class="text-xs text-slate-600">${p.Jabatan||'-'} • ${p.PangkatGolongan||'-'}</p>
+            </div>
+          </div>
+        `;
+        wrap.appendChild(card);
+      });
+      empty.classList.toggle('hidden', data.length>0);
+    }
+
+    function renderSekolah(){
+      const wrap = $('#listSekolah');
+      const empty = $('#emptySekolah');
+      const q = state.filters.sekolahQuery.trim().toLowerCase();
+      const j = state.filters.sekolahJenjang;
+      const activeName = state.activePengawasName?.trim().toLowerCase() || '';
+      const data = state.sekolah.filter(s=>{
+        const okJ = !j || (s.jenjang||'').toLowerCase()===j.toLowerCase();
+        const text = [s.nama, s.npsn, s.alamat, s.kecamatan, s.kabupaten].join(' ').toLowerCase();
+        const okQ = !q || text.includes(q);
+        let okMode = true;
+        if(activeName){
+          okMode = state.binaan.some(b=>{
+            const matchPengawas = (b.Pengawas_Id||'').trim().toLowerCase()===activeName;
+            const matchSekolah = (b.NPSN && (s.npsn||'').trim().toLowerCase()===b.NPSN.trim().toLowerCase())
+                              || (b.Sekolah_Id && (s.nama||'').trim().toLowerCase()===b.Sekolah_Id.trim().toLowerCase());
+            return matchPengawas && matchSekolah;
+          });
+        }
+        return okJ && okQ && okMode;
+      });
+      wrap.innerHTML='';
+      data.forEach(s=>{
+        const el = document.createElement('div');
+        el.className = "card p-5 rounded-xl bg-white/80 border border-slate-200 hover:bg-white";
+        el.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="h-11 w-11 rounded-lg bg-gradient-to-br from-blue-500 to-fuchsia-500 text-white flex items-center justify-center font-extrabold">
+              ${s.nama?.split(' ').slice(0,2).map(w=>w[0]).join('') ?? 'S'}
+            </div>
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <p class="font-semibold text-slate-900">${s.nama||'-'}</p>
+                ${s.jenjang?`<span class="px-2 py-0.5 text-xs rounded-full badge">${s.jenjang}</span>`:''}
+                ${s.status?`<span class="px-2 py-0.5 text-xs rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${s.status}</span>`:''}
+              </div>
+              <p class="text-xs text-slate-600">NPSN: ${s.npsn||'-'} • ${s.akreditasi?('Akreditasi '+s.akreditasi):''}</p>
+              <p class="text-xs text-slate-600">${[s.desa,s.kecamatan,s.kabupaten].filter(Boolean).join(', ') || (s.alamat||'-')}</p>
+            </div>
+          </div>
+        `;
+        wrap.appendChild(el);
+      });
+      empty.classList.toggle('hidden', data.length>0);
+
+      // Opsi filter pengawas (diambil dari binaan)
+      const sel = $('#filterPengawasSekolah');
+      const current = sel.value;
+      const listNames = uniquePengawasFromBinaan();
+      sel.innerHTML = '<option value="">Semua Pengawas</option>' + listNames.map(n=>`<option ${current===n?'selected':''}>${n}</option>`).join('');
+      if(state.activePengawasName && listNames.includes(state.activePengawasName)){
+        sel.value = state.activePengawasName;
+      }
+    }
+
+    function renderJadwal(){
+      const wrap = $('#listJadwal');
+      const empty = $('#emptyJadwal');
+      const activeName = state.activePengawasName?.trim().toLowerCase() || '';
+      const toMinutes = (t)=>{
+        if(!t) return 24*60 + 59;
+        const m = String(t).trim().match(/^(\d{1,2})[:.](\d{2})$/);
+        if(!m) return 24*60 + 59;
+        const hh = Math.min(23, parseInt(m[1],10));
+        const mm = Math.min(59, parseInt(m[2],10));
+        return hh*60 + mm;
+      };
+      const data = [...state.jadwal]
+        .filter(j=>{
+          if(!activeName) return true;
+          if(j.pt && Array.isArray(j.ptData?.pengawas)){
+            return j.ptData.pengawas.some(p => (p||'').trim().toLowerCase()===activeName);
+          }
+          if(j.lokasi){
+            const isBinaan = state.binaan.some(b=>{
+              const matchPengawas = (b.Pengawas_Id||'').trim().toLowerCase()===activeName;
+              const matchSekolah = (b.Sekolah_Id||'').trim().toLowerCase() === (j.lokasi||'').trim().toLowerCase();
+              return matchPengawas && matchSekolah;
+            });
+            return isBinaan;
+          }
+          return false;
+        })
+        .sort((a,b)=>{
+          const da = parseIDDate(a.tanggal) || new Date(8640000000000000);
+          const db = parseIDDate(b.tanggal) || new Date(8640000000000000);
+          const byDate = da - db;
+          if(byDate !== 0) return byDate;
+          return toMinutes(a.waktu) - toMinutes(b.waktu);
+        });
+
+      wrap.innerHTML='';
+      data.forEach(j=>{
+        const isPT = !!j.pt;
+        const pengRow = isPT ? (j.ptData?.pengawas||[]) : [];
+        const el = document.createElement('div');
+        el.className = "card p-5 rounded-xl bg-white/80 border border-slate-200 hover:bg-white";
+        el.innerHTML = `
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 text-center">
+              <div class="px-3 py-2 rounded-lg bg-slate-900 text-white font-bold">${formatDate(j.tanggal)}</div>
+              <div class="mt-1 text-xs text-slate-600">${j.waktu || ''}</div>
+            </div>
+            <div class="flex-1">
+              <p class="font-semibold text-slate-900">${j.kegiatan || (isPT ? 'Pendampingan Terpadu' : 'Kegiatan')}</p>
+              <p class="text-sm text-slate-600">${j.lokasi || '-'}</p>
+              ${isPT ? `
+                <div class="mt-2 flex flex-wrap gap-2">
+                  ${j.ptData?.status ? `<span class="chip">${j.ptData.status}</span>` : ''}
+                  ${j.ptData?.npsn ? `<span class="chip">NPSN: ${j.ptData.npsn}</span>` : ''}
+                  ${j.ptData?.ksId ? `<span class="chip">KS: ${j.ptData.ksId}</span>` : ''}
+                  ${j.ptData?.ksHp ? `<span class="chip">HP KS: ${j.ptData.ksHp}</span>` : ''}
+                  ${pengRow.map((p,i)=>`<span class="chip">Pengawas${i+1}: ${p}</span>`).join('')}
+                </div>
+              `:''}
+            </div>
+            <div class="flex gap-2">
+              <button data-id="${j.id}" class="btn-del-jadwal px-3 py-2 rounded-lg border border-slate-200 text-slate-700">Hapus</button>
+            </div>
+          </div>
+        `;
+        wrap.appendChild(el);
+      });
+      empty.classList.toggle('hidden', data.length>0);
+      $$('.btn-del-jadwal').forEach(b=>b.addEventListener('click', ()=>{
+        const id = b.getAttribute('data-id');
+        state.jadwal = state.jadwal.filter(x=>x.id!==id);
+        store.set('jadwal', state.jadwal);
+        renderJadwal();
+      }));
+    }
+
+    function renderLaporan(){
+      const wrap = $('#listLaporan');
+      const empty = $('#emptyLaporan');
+      const activeName = state.activePengawasName?.trim().toLowerCase() || '';
+      const data = [...state.laporan]
+        .filter(l => !activeName || (l.pengawas||'').trim().toLowerCase()===activeName)
+        .sort((a,b)=> (b.tanggal).localeCompare(a.tanggal));
+      wrap.innerHTML='';
+      data.forEach(l=>{
+        const el = document.createElement('div');
+        el.className = "card p-5 rounded-xl bg-white/80 border border-slate-200 hover:bg-white";
+        el.innerHTML = `
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 px-3 py-2 rounded-lg bg-gradient-to-br from-fuchsia-600 to-blue-600 text-white font-bold">${formatDate(l.tanggal)}</div>
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <p class="font-semibold text-slate-900">${l.jenis||'Kegiatan'} • ${l.sekolah||'-'}</p>
+                <span class="px-2 py-0.5 text-xs rounded-full badge">${l.pengawas}</span>
+              </div>
+              <p class="text-sm text-slate-700 mt-1">${l.ringkasan||l.catatan||'-'}</p>
+              ${l.rtl ? `<p class="text-xs text-slate-600 mt-1">RTL: ${l.rtl}</p>` : ''}
+            </div>
+            <div class="flex gap-2">
+              <button data-id="${l.id}" class="btn-del-laporan px-3 py-2 rounded-lg border border-slate-200 text-slate-700">Hapus</button>
+            </div>
+          </div>
+        `;
+        wrap.appendChild(el);
+      });
+      empty.classList.toggle('hidden', data.length>0);
+      $$('.btn-del-laporan').forEach(b=>b.addEventListener('click', ()=>{
+        const id = b.getAttribute('data-id');
+        state.laporan = state.laporan.filter(x=>x.id!==id);
+        store.set('laporan', state.laporan);
+        renderLaporan();
+      }));
+    }
+
+    function renderAll(){
+      renderPengawas();
+      renderSekolah();
+      renderJadwal();
+      renderLaporan();
+    }
+
+    // Modal helpers
+    function showModal(sel){ const m=$(sel); if(!m) return; m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeModal(sel){ const m=$(sel); if(!m) return; m.classList.add('hidden'); m.classList.remove('flex'); }
+    function closeAllModals(){
+      ['#modalImport','#modalImportSekolah','#modalImportBinaan','#modalKelolaBinaan','#modalKelolaSekolah','#modalDetail','#modalSekolah','#modalJadwal','#modalImportJadwalPT','#modalModePengawas'].forEach(closeModal);
+    }
+
+    // Tahun footer
+    $('#year').textContent = new Date().getFullYear();
+
+    // Filter
+    $('#searchPengawas').addEventListener('input', e=>{ state.filters.pengawasQuery = e.target.value; renderPengawas(); });
+    $('#filterJenjang').addEventListener('change', e=>{ state.filters.pengawasJenjang = e.target.value; renderPengawas(); });
+    $('#searchSekolah').addEventListener('input', e=>{ state.filters.sekolahQuery = e.target.value; renderSekolah(); });
+    $('#filterJenjangSekolah').addEventListener('change', e=>{ state.filters.sekolahJenjang = e.target.value; renderSekolah(); });
+    $('#filterPengawasSekolah').addEventListener('change', e=>{ state.filters.sekolahPengawas = e.target.value; renderSekolah(); });
+
+    // Import Pengawas
+    $('#btnImportPengawas').addEventListener('click', ()=>showModal('#modalImport'));
+    $('#btnImportPengawas2').addEventListener('click', ()=>showModal('#modalImport'));
+    $('#closeImport').addEventListener('click', ()=>closeModal('#modalImport'));
+    $('#btnFetchCSV').addEventListener('click', async ()=>{
+      const url = $('#csvUrl').value.trim();
+      const status = $('#importStatus'); status.textContent = '';
+      if(!url){ status.textContent = 'Masukkan URL CSV terlebih dahulu.'; return; }
+      status.textContent = 'Mengambil data dari URL...';
+      try{
+        const res = await fetch(url, { mode: 'cors' });
+        if(!res.ok) throw new Error('Gagal mengambil data');
+        const text = await res.text();
+        const { items } = csvToPengawasObjects(text);
+        if(items.length===0){ status.textContent = 'CSV terbaca, namun tidak ada baris data.'; return; }
+        state.pengawas = items; store.set('pengawas', items); renderAll(); closeModal('#modalImport');
+      }catch(err){ status.textContent = 'Gagal mengambil data. Pastikan URL CSV publik.'; }
+    });
+    $('#btnApplyCSV').addEventListener('click', ()=>{
+      const text = $('#csvPaste').value.trim();
+      const status = $('#importStatus'); if(!text){ status.textContent = 'Tempel data CSV terlebih dahulu.'; return; }
+      const { items } = csvToPengawasObjects(text);
+      if(items.length===0){ status.textContent = 'CSV terbaca, namun tidak ada baris data.'; return; }
+      state.pengawas = items; store.set('pengawas', items); renderAll(); closeModal('#modalImport');
+    });
+
+    // Import Sekolah
+    $('#btnImportSekolah').addEventListener('click', ()=>showModal('#modalImportSekolah'));
+    $('#closeImportSekolah').addEventListener('click', ()=>closeModal('#modalImportSekolah'));
+    $('#btnFetchCSVSekolah').addEventListener('click', async ()=>{
+      const url = $('#csvUrlSekolah').value.trim();
+      const status = $('#importStatusSekolah'); status.textContent = '';
+      if(!url){ status.textContent = 'Masukkan URL CSV sekolah terlebih dahulu.'; return; }
+      status.textContent = 'Mengambil data sekolah...';
+      try{
+        const res = await fetch(url, { mode: 'cors' });
+        if(!res.ok) throw new Error('Gagal mengambil');
+        const text = await res.text();
+        const { items } = csvToSekolahObjects(text);
+        if(items.length===0){ status.textContent = 'CSV sekolah terbaca, namun tidak ada baris data.'; return; }
+        state.sekolah = items; store.set('sekolah', items); renderAll(); closeModal('#modalImportSekolah');
+      }catch(err){ status.textContent = 'Gagal mengambil data. Pastikan URL CSV publik.'; }
+    });
+    $('#btnApplyCSVSekolah').addEventListener('click', ()=>{
+      const text = $('#csvPasteSekolah').value.trim();
+      const status = $('#importStatusSekolah'); if(!text){ status.textContent = 'Tempel data CSV sekolah terlebih dahulu.'; return; }
+      const { items } = csvToSekolahObjects(text);
+      if(items.length===0){ status.textContent = 'CSV sekolah terbaca, namun tidak ada baris data.'; return; }
+      state.sekolah = items; store.set('sekolah', items); renderAll(); closeModal('#modalImportSekolah');
+    });
+
+    // Import Binaan
+    $('#btnImportBinaan').addEventListener('click', ()=>showModal('#modalImportBinaan'));
+    $('#closeImportBinaan').addEventListener('click', ()=>closeModal('#modalImportBinaan'));
+    $('#btnFetchCSVBinaan').addEventListener('click', async ()=>{
+      const url = $('#csvUrlBinaan').value.trim();
+      const status = $('#importStatusBinaan'); status.textContent = '';
+      if(!url){ status.textContent = 'Masukkan URL CSV binaan terlebih dahulu.'; return; }
+      status.textContent = 'Mengambil data binaan...';
+      try{
+        const res = await fetch(url, { mode: 'cors' });
+        if(!res.ok) throw new Error('Gagal mengambil');
+        const text = await res.text();
+        const { items } = csvToBinaanObjects(text);
+        if(items.length===0){ status.textContent = 'CSV binaan terbaca, namun tidak ada baris data.'; return; }
+        state.binaan = items; store.set('binaan', items); renderAll(); closeModal('#modalImportBinaan');
+      }catch(err){ status.textContent = 'Gagal mengambil data. Pastikan URL CSV publik.'; }
+    });
+    $('#btnApplyCSVBinaan').addEventListener('click', ()=>{
+      const text = $('#csvPasteBinaan').value.trim();
+      const status = $('#importStatusBinaan'); if(!text){ status.textContent = 'Tempel data CSV binaan terlebih dahulu.'; return; }
+      const { items } = csvToBinaanObjects(text);
+      if(items.length===0){ status.textContent = 'CSV binaan terbaca, namun tidak ada baris data.'; return; }
+      state.binaan = items; store.set('binaan', items); renderAll(); closeModal('#modalImportBinaan');
+    });
+
+    // Kelola Binaan
+    function renderBinaanTable(){
+      const tb = $('#tbodyBinaan'); tb.innerHTML='';
+      state.binaan.forEach(b=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-3 py-2"><input data-k="Sekolah_Id" data-id="${b.id}" class="inp-binaan w-full rounded border border-slate-300 px-2 py-1" value="${b.Sekolah_Id||''}"></td>
+          <td class="px-3 py-2"><input data-k="NPSN" data-id="${b.id}" class="inp-binaan w-full rounded border border-slate-300 px-2 py-1" value="${b.NPSN||''}"></td>
+          <td class="px-3 py-2"><input data-k="Pengawas_Id" data-id="${b.id}" class="inp-binaan w-full rounded border border-slate-300 px-2 py-1" value="${b.Pengawas_Id||''}"></td>
+          <td class="px-3 py-2"><input data-k="Status" data-id="${b.id}" class="inp-binaan w-full rounded border border-slate-300 px-2 py-1" value="${b.Status||''}"></td>
+          <td class="px-3 py-2"><input data-k="Kecamatan" data-id="${b.id}" class="inp-binaan w-full rounded border border-slate-300 px-2 py-1" value="${b.Kecamatan||''}"></td>
+          <td class="px-3 py-2 text-right">
+            <button data-id="${b.id}" class="btn-del-binaan px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700">Hapus</button>
+          </td>
+        `;
+        tb.appendChild(tr);
+      });
+      $$('.inp-binaan').forEach(inp=>{
+        inp.addEventListener('input', e=>{
+          const id = e.target.getAttribute('data-id');
+          const k = e.target.getAttribute('data-k');
+          const idx = state.binaan.findIndex(x=>x.id===id);
+          if(idx>-1){
+            state.binaan[idx][k] = e.target.value;
+            store.set('binaan', state.binaan);
+          }
+        });
+      });
+      $$('.btn-del-binaan').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const id = btn.getAttribute('data-id');
+          state.binaan = state.binaan.filter(x=>x.id!==id);
+          store.set('binaan', state.binaan);
+          renderBinaanTable();
+          renderAll();
+        });
+      });
+    }
+    $('#btnKelolaBinaan').addEventListener('click', ()=>{ renderBinaanTable(); showModal('#modalKelolaBinaan'); });
+    $('#closeKelolaBinaan').addEventListener('click', ()=>closeModal('#modalKelolaBinaan'));
+    $('#btnResetBinaan').addEventListener('click', ()=>$('#formAddBinaan').reset());
+    $('#formAddBinaan').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const b = {
+        id: crypto.randomUUID(),
+        Sekolah_Id: $('#bSekolahId').value.trim(),
+        NPSN: $('#bNPSN').value.trim(),
+        Pengawas_Id: $('#bPengawasId').value.trim(),
+        Status: $('#bStatus').value.trim(),
+        Kecamatan: $('#bKecamatan').value.trim(),
+      };
+      if(!b.Pengawas_Id || (!b.NPSN && !b.Sekolah_Id)){ alert('Minimal isi Pengawas_Id dan NPSN atau Sekolah_Id.'); return; }
+      state.binaan.push(b);
+      store.set('binaan', state.binaan);
+      renderBinaanTable();
+      renderAll();
+      e.target.reset();
+    });
+    $('#btnExportBinaan').addEventListener('click', ()=>{
+      const rows = [["Sekolah_Id","NPSN","Pengawas_Id","Status","Kecamatan"],
+        ...state.binaan.map(b=>[b.Sekolah_Id||'', b.NPSN||'', b.Pengawas_Id||'', b.Status||'', b.Kecamatan||''])];
+      downloadCSV('binaan.csv', rows);
+    });
+    $('#btnHapusSemuaBinaan').addEventListener('click', ()=>{
+      if(confirm('Hapus semua data binaan?')){
+        state.binaan = []; store.set('binaan', state.binaan);
+        renderBinaanTable(); renderAll();
+      }
+    });
+
+    // Kelola Sekolah (modal besar)
+    function renderSekolahTable(){
+      const tb = $('#tbodySekolah'); tb.innerHTML = '';
+      state.sekolah.forEach(s=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-3 py-2"><input data-k="nama" data-id="${s.id}" class="inp-sekolah w-full rounded border border-slate-300 px-2 py-1" value="${s.nama||''}"></td>
+          <td class="px-3 py-2"><input data-k="npsn" data-id="${s.id}" class="inp-sekolah w-full rounded border border-slate-300 px-2 py-1" value="${s.npsn||''}"></td>
+          <td class="px-3 py-2"><input data-k="jenjang" data-id="${s.id}" class="inp-sekolah w-full rounded border border-slate-300 px-2 py-1" value="${s.jenjang||''}"></td>
+          <td class="px-3 py-2"><input data-k="status" data-id="${s.id}" class="inp-sekolah w-full rounded border border-slate-300 px-2 py-1" value="${s.status||''}"></td>
+          <td class="px-3 py-2"><input data-k="akreditasi" data-id="${s.id}" class="inp-sekolah w-full rounded border border-slate-300 px-2 py-1" value="${s.akreditasi||''}"></td>
+          <td class="px-3 py-2"><input data-k="desa" data-id="${s.id}" class="inp-sekolah w-full rounded border border-slate-300 px-2 py-1" value="${s.desa||''}"></td>
+          <td class="px-3 py-2"><input data-k="kecamatan" data-id="${s.id}" class="inp-sekolah w-full rounded border border-slate-300 px-2 py-1" value="${s.kecamatan||''}"></td>
+          <td class="px-3 py-2"><input data-k="kabupaten" data-id="${s.id}" class="inp-sekolah w-full rounded border border-slate-300 px-2 py-1" value="${s.kabupaten||''}"></td>
+          <td class="px-3 py-2"><input type="number" data-k="siswaTotal" data-id="${s.id}" class="inp-sekolah w-full rounded border border-slate-300 px-2 py-1" value="${s.siswaTotal||0}"></td>
+          <td class="px-3 py-2"><input type="number" data-k="guru" data-id="${s.id}" class="inp-sekolah w-full rounded border border-slate-300 px-2 py-1" value="${s.guru||0}"></td>
+          <td class="px-3 py-2"><input type="number" data-k="tendik" data-id="${s.id}" class="inp-sekolah w-full rounded border border-slate-300 px-2 py-1" value="${s.tendik||0}"></td>
+          <td class="px-3 py-2 text-right">
+            <button data-id="${s.id}" class="btn-del-sekolah px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700">Hapus</button>
+          </td>
+        `;
+        tb.appendChild(tr);
+      });
+      $$('.inp-sekolah').forEach(inp=>{
+        inp.addEventListener('input', e=>{
+          const id = e.target.getAttribute('data-id');
+          const k = e.target.getAttribute('data-k');
+          const idx = state.sekolah.findIndex(x=>x.id===id);
+          if(idx>-1){
+            state.sekolah[idx][k] = e.target.type==='number' ? Number(e.target.value||0) : e.target.value;
+            store.set('sekolah', state.sekolah);
+            renderSekolah();
+          }
+        });
+      });
+      $$('.btn-del-sekolah').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const id = btn.getAttribute('data-id');
+          state.sekolah = state.sekolah.filter(x=>x.id!==id);
+          store.set('sekolah', state.sekolah);
+          renderSekolahTable();
+          renderSekolah();
+        });
+      });
+    }
+    $('#btnKelolaSekolah').addEventListener('click', ()=>{ renderSekolahTable(); showModal('#modalKelolaSekolah'); });
+    $('#closeKelolaSekolah').addEventListener('click', ()=>closeModal('#modalKelolaSekolah'));
+    $('#formAddSekolah').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const s = {
+        id: crypto.randomUUID(),
+        nama: $('#kNama').value.trim(),
+        npsn: $('#kNpsn').value.trim(),
+        jenjang: $('#kJenjang').value.trim(),
+        status: $('#kStatus').value.trim(),
+        akreditasi: $('#kAkreditasi').value.trim(),
+        desa: $('#kDesa').value.trim(),
+        kecamatan: $('#kKecamatan').value.trim(),
+        kabupaten: $('#kKabupaten').value.trim(),
+        siswaTotal: Number($('#kSiswaTotal').value||0),
+        guru: Number($('#kGuru').value||0),
+        tendik: Number($('#kTendik').value||0),
+        alamat: ''
+      };
+      if(!s.nama || !s.npsn){ alert('Nama dan NPSN wajib diisi.'); return; }
+      state.sekolah.push(s);
+      store.set('sekolah', state.sekolah);
+      renderSekolahTable();
+      renderSekolah();
+      e.target.reset();
+    });
+    $('#btnResetSekolah').addEventListener('click', ()=>$('#formAddSekolah').reset());
+    $('#btnExportSekolah').addEventListener('click', ()=>{
+      const rows = [["Sekolah_Id","NPSN","Jenjang","Status","Akreditasi","Desa","Kecamatan","Kabupaten","Siswa_Total","Guru","Tendik"],
+        ...state.sekolah.map(s=>[s.nama||'', s.npsn||'', s.jenjang||'', s.status||'', s.akreditasi||'', s.desa||'', s.kecamatan||'', s.kabupaten||'', s.siswaTotal||0, s.guru||0, s.tendik||0])];
+      downloadCSV('sekolah.csv', rows);
+    });
+    $('#btnHapusSemuaSekolah').addEventListener('click', ()=>{
+      if(confirm('Hapus semua data sekolah?')){
+        state.sekolah = []; store.set('sekolah', state.sekolah);
+        renderSekolahTable(); renderSekolah();
+      }
+    });
+
+    // Ekstra: tombol Tambah Sekolah (form sederhana)
+    $('#btnTambahSekolah').addEventListener('click', ()=>showModal('#modalSekolah'));
+    $('#closeSekolah').addEventListener('click', ()=>closeModal('#modalSekolah'));
+    $('#btnBatalSekolah').addEventListener('click', ()=>closeModal('#modalSekolah'));
+    $('#formSekolah').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const s = {
+        id: crypto.randomUUID(),
+        nama: $('#fNamaSekolah').value.trim(),
+        npsn: $('#fNPSN').value.trim(),
+        jenjang: $('#fJenjangSekolah').value.trim(),
+        status: '',
+        akreditasi: '',
+        desa: '',
+        kecamatan: '',
+        kabupaten: '',
+        siswaTotal: 0, guru: 0, tendik: 0,
+        alamat: $('#fAlamatSekolah').value.trim()
+      };
+      if(!s.nama || !s.npsn){ alert('Nama dan NPSN wajib diisi.'); return; }
+      state.sekolah.push(s);
+      store.set('sekolah', state.sekolah);
+      renderSekolah();
+      e.target.reset();
+      closeModal('#modalSekolah');
+    });
+
+    // Laporan & Sheet
+    function downloadCSV(filename, rows){
+      const processVal = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
+      const csv = rows.map(r => r.map(processVal).join(',')).join('\r\n');
+      const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    }
+    $('#btnExportLaporan').addEventListener('click', ()=>{
+      const rows = [["Pengawas_Id","Hari, tanggal","Sekolah_Id","catatan hasil pendampingan","Rencana Tindak Lanjut"],
+        ...state.laporan
+          .filter(l => !state.activePengawasName || (l.pengawas||'').trim().toLowerCase()===state.activePengawasName.trim().toLowerCase())
+          .map(l=>[l.pengawas, formatDate(l.tanggal), l.sekolah, l.catatan||l.ringkasan||'', l.rtl||''])];
+      downloadCSV('laporan-kegiatan.csv', rows);
+    });
+    $('#btnKirimLaporan').addEventListener('click', ()=>{
+      const urlSheet = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRRCr2vXKbdoAXbMitoe1eYOKF0shRkSbvdfrT7yGbHKpEUQrjVjw03bUeIiWxX5eTVxd7xtmWX_mOZ/pub?gid=0&single=true&output=csv';
+      window.open(urlSheet, '_blank');
+    });
+
+    // Jadwal
+    $('#btnTambahJadwal').addEventListener('click', ()=>showModal('#modalJadwal'));
+    $('#closeJadwal').addEventListener('click', ()=>closeModal('#modalJadwal'));
+    $('#btnBatalJadwal').addEventListener('click', ()=>closeModal('#modalJadwal'));
+    $('#formJadwal').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const j = {
+        id: crypto.randomUUID(),
+        tanggal: $('#fTanggal').value,
+        waktu: $('#fWaktu').value,
+        kegiatan: $('#fKegiatan').value.trim() || 'Pendampingan Terpadu',
+        lokasi: $('#fLokasi').value.trim(),
+      };
+      if(!j.tanggal || !j.kegiatan){ alert('Tanggal dan Kegiatan wajib diisi.'); return; }
+      state.jadwal.push(j);
+      store.set('jadwal', state.jadwal);
+      renderJadwal();
+      closeModal('#modalJadwal');
+      e.target.reset();
+    });
+
+    // Import Jadwal PT
+    $('#btnImportJadwalPT').addEventListener('click', ()=>showModal('#modalImportJadwalPT'));
+    $('#closeImportJadwalPT').addEventListener('click', ()=>closeModal('#modalImportJadwalPT'));
+    $('#btnFetchCSVJadwalPT').addEventListener('click', async ()=>{
+      const url = $('#csvUrlJadwalPT').value.trim();
+      const status = $('#importStatusJadwalPT'); status.textContent = '';
+      if(!url){ status.textContent = 'Masukkan URL CSV jadwal terlebih dahulu.'; return; }
+      status.textContent = 'Mengambil jadwal...';
+      try{
+        const res = await fetch(url, { mode: 'cors' });
+        if(!res.ok) throw new Error('Gagal mengambil');
+        const text = await res.text();
+        const { items } = csvToJadwalPTObjects(text);
+        if(items.length===0){ status.textContent = 'CSV jadwal terbaca, namun tidak ada baris data.'; return; }
+        state.jadwal = [...state.jadwal, ...items];
+        store.set('jadwal', state.jadwal);
+        renderJadwal();
+        closeModal('#modalImportJadwalPT');
+      }catch(err){ status.textContent = 'Gagal mengambil data. Pastikan URL CSV publik.'; }
+    });
+    $('#btnApplyCSVJadwalPT').addEventListener('click', ()=>{
+      const text = $('#csvPasteJadwalPT').value.trim();
+      const status = $('#importStatusJadwalPT'); if(!text){ status.textContent = 'Tempel data CSV jadwal terlebih dahulu.'; return; }
+      const { items } = csvToJadwalPTObjects(text);
+      if(items.length===0){ status.textContent = 'CSV jadwal terbaca, namun tidak ada baris data.'; return; }
+      state.jadwal = [...state.jadwal, ...items];
+      store.set('jadwal', state.jadwal);
+      renderJadwal();
+      closeModal('#modalImportJadwalPT');
+    });
+
+    // Unduhan (Drive)
+    const DRIVE_STORE_KEY = 'driveFiles';
+    function parseDriveLines(txt){
+      return txt.split(/\r?\n/)
+        .map(l=>l.trim())
+        .filter(Boolean)
+        .map(l=>{
+          const m = l.match(/^(.*?),\s*(https?:\/\/\S+)$/);
+          if(m){ return { name: m[1].trim(), url: m[2].trim() }; }
+          return { name: l, url: '' };
+        });
+    }
+    function renderDriveList(){
+      const list = store.get(DRIVE_STORE_KEY, []);
+      const wrap = document.getElementById('driveList');
+      const empty = document.getElementById('emptyDriveList');
+      wrap.innerHTML = '';
+      list.forEach((f, idx)=>{
+        const card = document.createElement('div');
+        card.className = 'card p-4 rounded-xl bg-white/80 border border-slate-200 flex items-start justify-between gap-3';
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="h-9 w-9 rounded-lg bg-gradient-to-br from-blue-500/15 to-fuchsia-500/15 text-blue-600 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16l4-4h10a2 2 0 002-2V6l-6-4zM13 7h5.5L13 3.5V7z"/></svg>
+            </div>
+            <div>
+              <p class="font-semibold text-slate-900">${f.name}</p>
+              ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 underline">Buka</a>` : '<p class="text-xs text-slate-500">(tanpa tautan)</p>'}
+            </div>
+          </div>
+          <button data-idx="${idx}" class="btn-del-file px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700">Hapus</button>
+        `;
+        wrap.appendChild(card);
+      });
+      empty.classList.toggle('hidden', list.length>0);
+      document.querySelectorAll('.btn-del-file').forEach(b=>{
+        b.addEventListener('click', ()=>{
+          const i = Number(b.getAttribute('data-idx'));
+          const listNow = store.get(DRIVE_STORE_KEY, []);
+          listNow.splice(i,1);
+          store.set(DRIVE_STORE_KEY, listNow);
+          renderDriveList();
+        });
+      });
+    }
+    $('#btnOpenFolder').addEventListener('click', ()=>{
+      const url = $('#driveFolderUrl').value.trim();
+      if(url){ window.open(url, '_blank'); }
+    });
+    $('#btnPasteClipboard').addEventListener('click', async ()=>{
+      try{
+        const txt = await navigator.clipboard.readText();
+        $('#fileListInput').value = txt;
+      }catch{ alert('Gagal membaca clipboard. Tempel manual saja.'); }
+    });
+    $('#btnTampilkanFile').addEventListener('click', ()=>{
+      const txt = $('#fileListInput').value.trim();
+      const items = parseDriveLines(txt);
+      store.set(DRIVE_STORE_KEY, items);
+      renderDriveList();
+    });
+    $('#btnSimpanFile').addEventListener('click', ()=>{
+      const txt = $('#fileListInput').value.trim();
+      const items = parseDriveLines(txt);
+      store.set(DRIVE_STORE_KEY, items);
+      alert('Daftar disimpan.');
+      renderDriveList();
+    });
+    $('#btnKosongkanFile').addEventListener('click', ()=>{
+      if(confirm('Kosongkan daftar file?')){ store.set(DRIVE_STORE_KEY, []); renderDriveList(); }
+    });
+
+    // Ganti Pengawas (Mode)
+    function populateSelectMode(filter=''){
+      const sel = $('#selectPengawasMode');
+      const names = state.pengawas
+        .map(p=>p.Nama)
+        .filter(Boolean)
+        .filter(n => !filter || n.toLowerCase().includes(filter.toLowerCase()))
+        .sort((a,b)=>a.localeCompare(b));
+      sel.innerHTML = names.map(n=>`<option ${state.activePengawasName===n?'selected':''}>${n}</option>`).join('') || '<option>(Belum ada data)</option>';
+    }
+    $('#btnGantiPengawas').addEventListener('click', ()=>{
+      populateSelectMode('');
+      showModal('#modalModePengawas');
+      $('#searchPengawasMode').value = '';
+    });
+    $('#closeModePengawas').addEventListener('click', ()=>closeModal('#modalModePengawas'));
+    $('#btnBatalMode').addEventListener('click', ()=>closeModal('#modalModePengawas'));
+    $('#btnSetMode').addEventListener('click', ()=>{
+      const name = $('#selectPengawasMode').value;
+      if(!name || name==='(Belum ada data)'){ alert('Pilih pengawas terlebih dahulu.'); return; }
+      setActivePengawas(name);
+      closeModal('#modalModePengawas');
+    });
+    $('#searchPengawasMode').addEventListener('input', e=>{
+      populateSelectMode(e.target.value.trim());
+    });
+    $('#btnClearMode').addEventListener('click', ()=>setActivePengawas(null));
+
+    // Profil Pengawas (tutup)
+    $('#closeDetail').addEventListener('click', ()=>closeModal('#modalDetail'));
+    $('#btnCloseDetail').addEventListener('click', ()=>closeModal('#modalDetail'));
+
+    // Impor Jadwal PT tombol tutup
+    $('#closeImportJadwalPT').addEventListener('click', ()=>closeModal('#modalImportJadwalPT'));
+
+    // Ekspor Pengawas
+    $('#btnExportPengawas').addEventListener('click', ()=>{
+      const rows = [["Nama","NUPTK","PangkatGolongan","Jabatan","Jenjang","NIP"],
+        ...state.pengawas.map(p=>[p.Nama||'', p.NUPTK||'', p.PangkatGolongan||'', p.Jabatan||'', p.Jenjang||'', p.NIP||''])];
+      downloadCSV('pengawas.csv', rows);
+    });
+
+    // ESC untuk menutup modal
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape'){ closeAllModals(); }
+    });
+
+    // Tutup modal dengan klik backdrop
+    ['#modalImport','#modalImportSekolah','#modalImportBinaan','#modalKelolaBinaan','#modalKelolaSekolah','#modalDetail','#modalSekolah','#modalJadwal','#modalImportJadwalPT','#modalModePengawas'].forEach(sel=>{
+      const m = document.querySelector(sel);
+      m?.addEventListener('click', (e)=>{ if(e.target === m) closeModal(sel); });
+    });
+
+    // Init
+    setActiveTab(state.activeTab);
+    if(state.activePengawasName){
+      $('#activePengawasBadge').textContent = 'Aktif: ' + state.activePengawasName;
+      $('#activePengawasBadge').classList.remove('hidden');
+      $('#btnClearMode').classList.remove('hidden');
+    }
+    renderAll();
+    renderDriveList();
+  </script>
+
+  <!-- Notice -->
+  <div class="fixed bottom-4 right-4 z-40">
+    <div class="px-4 py-3 rounded-xl bg-white/90 border border-slate-200 shadow-lg max-w-xs">
+      <p class="text-xs text-slate-600">
+        Catatan: Impor dari Google Sheets hanya bisa bila dipublikasikan sebagai CSV publik. Jika gagal karena akses, gunakan tempel CSV manual.
+      </p>
+    </div>
+  </div>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98213075100e9b93',t:'MTc1ODM2OTkwOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
